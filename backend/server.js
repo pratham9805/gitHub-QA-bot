@@ -27,7 +27,7 @@ app.post("/api/process-repo", async (req, res) => {
     const vectorStore = await createKnowledgeBase(repoUrl);
 
     const llm = new ChatGoogleGenerativeAI({
-      model: "gemini-2.0-flash",
+      model: "gemini-flash-latest",
       apiKey: process.env.GEMINI_API_KEY,
       temperature: 0.7,
     });
@@ -169,7 +169,7 @@ app.post("/api/chat-enhanced", async (req, res) => {
     console.log("Enhanced context:", enhancedContext);
 
     const llm = new ChatGoogleGenerativeAI({
-      model: "gemini-2.0-flash",
+      model: "gemini-flash-latest",
       apiKey: process.env.GEMINI_API_KEY,
       temperature: 0.7,
     });
@@ -200,7 +200,11 @@ app.post("/api/chat-enhanced", async (req, res) => {
     console.error("Error in enhanced chat endpoint:", error);
     res
       .status(500)
-      .json({ error: "Failed to process the enhanced chat request." });
+      .json({ 
+        error: "Failed to process the enhanced chat request.",
+        details: error.message,
+        stack: error.stack
+      });
   }
 });
 

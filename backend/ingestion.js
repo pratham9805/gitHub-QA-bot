@@ -13,6 +13,7 @@ if (!API_KEY) {
   throw new Error("GEMINI_API_KEY is not set in the environment variables.");
 }
 const embeddings = new GoogleGenerativeAIEmbeddings({
+  model: "gemini-embedding-001",
   apiKey: process.env.GEMINI_API_KEY,
   maxRetries: 3,
   maxConcurrency: 2, // Limit concurrent requests to avoid rate limits
@@ -224,7 +225,15 @@ async function createKnowledgeBaseInternal(repoUrl) {
     .split("/")
     .pop()
     .replace(/\.git$/, "");
-  const repoPath = path.join(process.cwd(), repoName);
+  
+  const tempDir = path.join(process.cwd(), "temp_repos");
+  try {
+    await fs.mkdir(tempDir, { recursive: true });
+  } catch (err) {
+    // Ignore if it already exists
+  }
+  
+  const repoPath = path.join(tempDir, repoName);
 
   // Remove existing directory if it exists
   try {
